@@ -1,0 +1,70 @@
+/* Ventana de canciones: usa los colores y letras de coplario.css. Todo con el prefijo cn- */
+.botones > button.cn-abrir { font-weight: 700; }
+.cn-fondo { position: fixed; inset: 0; z-index: 90; background: rgba(30, 20, 12, .55); display: flex; align-items: center; justify-content: center; padding: 3vh 3vw; }
+.cn-fondo[hidden], .cn-pie[hidden], .cn-version[hidden], .cn-cancion[hidden] { display: none; }
+.cn-ventana { background: var(--panel); color: var(--tinta); width: min(1040px, 100%); height: 100%; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+.cn-cabeza { background: var(--tierra); color: var(--tierra-texto); padding: 18px 24px; display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; }
+.cn-cabeza h2 { margin: 0 0 4px; font: 700 22px var(--verso); }
+.cn-cabeza p { margin: 0; color: var(--tierra-suave); font: italic 16px var(--verso); }
+.cn-cerrar { background: none; border: 1px solid var(--tierra-borde); color: var(--tierra-texto); border-radius: 8px; width: 40px; height: 40px; flex: none; cursor: pointer; }
+.cn-cuerpo { overflow-y: auto; flex: 1; padding: 0 24px 20px; overscroll-behavior: contain; }
+.cn-barra { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 0 4px; }
+.cn-chip { border: 1px solid var(--borde); background: none; border-radius: 999px; padding: 5px 12px; color: var(--suave); cursor: pointer; font: 15px var(--ui); }
+.cn-chip[aria-pressed="true"] { background: var(--accion-suave); border-color: var(--accion); color: var(--enlace); font-weight: 700; }
+.cn-cancion { border-bottom: 1px solid var(--borde); padding: 16px 0 10px; }
+.cn-cancion h3 { margin: 0 0 6px; font: 700 19px var(--verso); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.cn-marca { font: 700 12px var(--ui); border-radius: 6px; padding: 2px 8px; }
+.cn-m1 { background: var(--cardon-fondo); color: var(--cardon-texto); }
+.cn-m2 { background: var(--ocre-fondo); color: var(--ocre-texto); }
+.cn-m3 { border: 1px solid var(--borde); color: var(--atenuado); }
+.cn-autor { background: var(--accion-suave); color: var(--enlace); }
+.cn-ref { background: var(--tierra); color: var(--tierra-texto); }
+.cn-quien b .cn-marca { margin-left: 8px; vertical-align: middle; }
+.cn-version { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 8px 0; }
+.cn-play { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accion); color: var(--accion-texto); font-size: 15px; cursor: pointer; }
+.cn-sin { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--borde); color: var(--atenuado); display: flex; align-items: center; justify-content: center; }
+.cn-quien b { display: block; overflow-wrap: anywhere; }
+.cn-quien small { color: var(--atenuado); font-size: 14px; }
+.cn-ir { display: flex; gap: 8px; white-space: nowrap; }
+.cn-ir a { border: 1px solid var(--borde); border-radius: 8px; padding: 6px 10px; color: var(--enlace); text-decoration: none; font-size: 14px; }
+.cn-ir a:hover { background: var(--accion-suave); }
+.cn-variante { grid-column: 2 / -1; background: var(--papel); border-left: 3px solid var(--ocre); border-radius: 6px; padding: 8px 12px; font: 16px/1.6 var(--verso); }
+.cn-variante small { display: block; font: 700 12px var(--ui); color: var(--atenuado); text-transform: uppercase; }
+.cn-variante span { display: block; }
+.cn-variante del { color: var(--atenuado); }
+.cn-variante ins { background: var(--ocre-fondo); color: var(--ocre-texto); text-decoration: none; padding: 0 3px; border-radius: 3px; }
+.cn-mas { background: none; border: 0; color: var(--enlace); padding: 4px 0 4px 58px; font: 14px var(--ui); cursor: pointer; }
+.cn-nota { color: var(--atenuado); font-size: 14px; margin: 12px 0 0; }
+/* El reproductor va al costado y no tapa la lista; en pantallas angostas, abajo y chico. */
+.cn-medio { display: flex; flex: 1; min-height: 0; }
+.cn-pie { flex: none; width: 340px; border-left: 1px solid var(--borde); background: var(--papel); padding: 12px; overflow-y: auto; }
+.cn-pie-cab { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+.cn-pie p { margin: 0; font-size: 14px; color: var(--suave); }
+.cn-quitar { background: none; border: 1px solid var(--borde); color: var(--suave); border-radius: 7px; width: 32px; height: 32px; flex: none; cursor: pointer; }
+.cn-pie iframe { display: block; width: 100%; border: 0; border-radius: 8px; }
+.cn-pie iframe.cn-youtube { height: 210px; }
+.cn-pie iframe.cn-deezer { height: 300px; }
+.cn-version.cn-sonando { background: var(--accion-suave); border-radius: 8px; }
+.cn-pie audio { width: 100%; }
+.cn-marca { white-space: nowrap; }
+.cn-salta, .cn-entera { display: block; font-size: 13px; font-style: normal; }
+.cn-salta { color: var(--enlace); font-weight: 700; }
+.cn-entera { color: var(--atenuado); }
+.cn-bajar, .cn-aportar-dentro { display: block; margin-top: 18px; background: none; border: 1px solid var(--borde); border-radius: 8px; padding: 8px 14px; color: var(--enlace); font: 15px var(--ui); cursor: pointer; }
+.cn-form { max-width: 520px; padding-top: 16px; }
+.cn-form label { display: block; margin-bottom: 12px; font: 700 14px var(--ui); color: var(--suave); }
+.cn-form input, .cn-form textarea { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--papel); color: var(--tinta); font: 16px var(--ui); }
+@media (max-width: 860px) {
+  .cn-medio { flex-direction: column; }
+  .cn-pie { width: auto; border-left: 0; border-top: 1px solid var(--borde); padding: 8px 14px; }
+  .cn-pie iframe.cn-youtube { height: 200px; max-width: 356px; margin: 0 auto; }
+  .cn-pie iframe.cn-deezer { height: 130px; }
+}
+@media (max-width: 640px) {
+  .cn-fondo { padding: 0; }
+  .cn-ventana { border-radius: 0; }
+  .cn-version { grid-template-columns: 44px minmax(0, 1fr); }
+  .cn-ir { grid-column: 2; flex-wrap: wrap; }
+  .cn-variante { grid-column: 1 / -1; }
+  .cn-cabeza, .cn-cuerpo { padding-left: 14px; padding-right: 14px; }
+}

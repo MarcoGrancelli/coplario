@@ -79,6 +79,10 @@
           <p class="nota">Encuentra las coplas cuyo primer verso empieza así: sirve para fórmulas de comienzo.</p>
         </div>
       </details>
+      <div class="faceta faceta-fija" data-bloque="conCanciones" hidden>
+        <label class="opcion"><input type="checkbox" id="conCanciones"><span>Solo las que tienen grabación</span><span class="n" id="nConCanciones"></span></label>
+        <p class="nota">Coplas que aparecen, enteras o en parte, en grabaciones que se pueden escuchar: en ellas está el botón "♪".</p>
+      </div>
       <div class="faceta faceta-fija" data-bloque="conPagina">
         <label class="opcion"><input type="checkbox" id="conPagina"><span>Solo las que se pueden ver en el libro</span><span class="n" id="nConPagina"></span></label>
         <p class="nota">Las que tienen la imagen de su página: en esas coplas aparece el botón "Ver en el libro".</p>
@@ -121,12 +125,14 @@
     <span>Creado por Marco Grancelli</span>
     <a href="acerca.html">Acerca del sitio y sus fuentes</a>
     <a href="privacidad.html">Privacidad y cookies</a>
-    <span>Versión 1.0, actualizada el 15 de noviembre de 2026</span>
+    <span>Versión 2.0, actualizada el 15 de noviembre de 2026</span>
     <span class="redes"><a href="https://www.instagram.com/marcograncelli/" target="_blank" rel="noopener me">Instagram</a> · <a href="https://www.facebook.com/Marcograncellimusica" target="_blank" rel="noopener me">Facebook</a> · <a href="https://linktr.ee/marcograncelli" target="_blank" rel="noopener me">Música y más enlaces</a></span>
   </div>
 </footer>
 <button type="button" class="subir" id="subir" hidden aria-label="Volver arriba">↑</button>
 <div class="aviso" id="aviso" role="status"></div>
+<link rel="stylesheet" href="ventana_canciones.css?v=9aaed7c2">
+<script src="ventana_canciones.js?v=9aaed7c2" data-contacto="info@marcograncelli.com" defer></script>
 
 <script>
 // Carga de datos: el índice y los pedazos de coplas en paralelo; el detalle de cada copla
@@ -351,10 +357,10 @@ window.COPLAS_ARRANCAR = function () {
     { clave: 'autoria', titulo: 'Autoría', valor: r => grupoAutoria(r.autoria) },
     { clave: 'versos', titulo: 'Cantidad de versos', valor: r => grupoVersos(r.versos), fijo: ['1 o 2', '3', '4', '5', '6', '7', '8 a 10', 'más de 10'] },
   ];
-  const ORDEN_PANEL = ['pais', 'tema', 'rima', 'libro', 'tipo', 'autoria', 'pv', 'versos', 'conPagina'];
-  const estado = { q: '', palabraCompleta: false, buscarTitulo: false, rima: '', modoRima: 'asonante', pv: '', orden: 'libro', conPagina: false, copla: '', sel: {} };
+  const ORDEN_PANEL = ['pais', 'tema', 'rima', 'libro', 'tipo', 'autoria', 'pv', 'versos', 'conCanciones', 'conPagina'];
+  const estado = { q: '', palabraCompleta: false, buscarTitulo: false, rima: '', modoRima: 'asonante', pv: '', orden: 'libro', conPagina: false, conCanciones: false, copla: '', sel: {} };
   const reiniciar = () => {
-    Object.assign(estado, { q: '', rima: '', modoRima: 'asonante', pv: '', conPagina: false, copla: '' });
+    Object.assign(estado, { q: '', rima: '', modoRima: 'asonante', pv: '', conPagina: false, conCanciones: false, copla: '' });
     FACETAS.forEach(F => estado.sel[F.clave] = new Set(F.defecto || []));
   };
   const comoAlAbrir = F => { const s = estado.sel[F.clave], d = F.defecto || []; return s.size === d.length && d.every(v => s.has(v)); };
@@ -374,6 +380,7 @@ window.COPLAS_ARRANCAR = function () {
       if (estado.modoRima === 'consonante') p.set('rimaTipo', 'consonante');
       if (estado.pv) p.set('pv', estado.pv);
       if (estado.conPagina) p.set('enlibro', '1');
+      if (estado.conCanciones) p.set('canciones', '1');
       if (estado.orden !== 'libro') p.set('orden', estado.orden);
       FACETAS.forEach(F => { if (!comoAlAbrir(F)) p.set(F.clave, [...estado.sel[F.clave]].sort().join('|') || '-'); });
     }
@@ -385,6 +392,7 @@ window.COPLAS_ARRANCAR = function () {
     estado.copla = porId.has(p.get('copla')) ? p.get('copla') : '';
     estado.q = p.get('q') || ''; estado.palabraCompleta = p.get('completa') === '1'; estado.buscarTitulo = p.get('titulos') === '1';
     estado.rima = p.get('rima') || ''; estado.pv = p.get('pv') || ''; estado.conPagina = p.get('enlibro') === '1';
+    estado.conCanciones = p.get('canciones') === '1';
     estado.modoRima = p.get('rimaTipo') === 'consonante' ? 'consonante' : 'asonante';
     estado.orden = ['libro', 'az', 'azar'].includes(p.get('orden')) ? p.get('orden') : 'libro';
     // los enlaces de los primeros días traían el tema con un emoji adelante: se lo quita
@@ -430,6 +438,7 @@ window.COPLAS_ARRANCAR = function () {
       if (hayRima && r[campoRima] !== rima) return false;
       if (pv && !r.pv.startsWith(pv)) return false;
       if (estado.conPagina && !r.conPagina) return false;
+      if (estado.conCanciones && window.CANCIONES_INDICE && !window.CANCIONES_INDICE[r.id]) return false;
       return true;
     };
   }
@@ -454,7 +463,7 @@ window.COPLAS_ARRANCAR = function () {
     for (let i = lista.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [lista[i], lista[j]] = [lista[j], lista[i]]; }
   }
   const LIBROS_PORTADA = new Set(fuentes.flatMap((f, i) => /^(carrizo_|frenk_)/.test(f.codigo) ? [i] : []));
-  const sinFiltros = () => !estado.q && !estado.rima && !estado.pv && !estado.conPagina && FACETAS.every(comoAlAbrir);
+  const sinFiltros = () => !estado.q && !estado.rima && !estado.pv && !estado.conPagina && !estado.conCanciones && FACETAS.every(comoAlAbrir);
   const enPortada = () => !estado.copla && sinFiltros();
 
   function calcular() {
@@ -541,6 +550,7 @@ window.COPLAS_ARRANCAR = function () {
     bloques.get('rima').querySelector('.fn').textContent = estado.rima ? '1' : '';
     bloques.get('pv').querySelector('.fn').textContent = estado.pv ? '1' : '';
     $('conPagina').checked = estado.conPagina;
+    $('conCanciones').checked = estado.conCanciones;
   }
   // si todas las coplas tienen la imagen de su página, el filtro no hace falta y no se muestra
   const nConPagina = R.filter(r => r.conPagina).length;
@@ -594,6 +604,7 @@ window.COPLAS_ARRANCAR = function () {
         else if (!comoAlAbrir(F)) chips.push([F.clave, '*', `${F.nombre}: ${[...estado.sel[F.clave]].join(', ') || 'todas'}`]);
       });
       if (estado.conPagina) chips.push(['conPagina', '', 'Se pueden ver en el libro']);
+      if (estado.conCanciones) chips.push(['conCanciones', '', 'Con grabación']);
     }
     nFiltros = chips.filter(c => c[0] !== 'q' && c[0] !== 'copla').length;
     rotularFiltros();
@@ -614,11 +625,21 @@ window.COPLAS_ARRANCAR = function () {
     else if (k === 'rima') estado.rima = '';
     else if (k === 'pv') estado.pv = '';
     else if (k === 'conPagina') estado.conPagina = false;
+    else if (k === 'conCanciones') estado.conCanciones = false;
     else if (v === '*') estado.sel[k] = new Set(FACETAS.find(F => F.clave === k).defecto);
     else estado.sel[k].delete(v);
     sincronizarControles(); calcular();
   });
   $('conPagina').addEventListener('change', e => { estado.conPagina = e.target.checked; estado.copla = ''; calcular(); });
+  $('conCanciones').addEventListener('change', e => { estado.conCanciones = e.target.checked; estado.copla = ''; calcular(); });
+  // el filtro aparece cuando llega la lista de coplas con canciones (ventana_canciones.js)
+  function activarCanciones() {
+    const indice = window.CANCIONES_INDICE; if (!indice) return;
+    bloques.get('conCanciones').hidden = false;
+    $('nConCanciones').textContent = num(R.filter(r => indice[r.id]).length);
+    if (estado.conCanciones) calcular();
+  }
+  document.addEventListener('canciones-listas', activarCanciones);
 
   // rima
   function pintarRimas() {
@@ -872,6 +893,7 @@ window.COPLAS_ARRANCAR = function () {
   $('carga').remove(); $('app').hidden = false;
   document.body.classList.remove('cargando');      // recién ahora se muestra el pie
   calcular();
+  activarCanciones();
 };
 </script>
 </body>
